@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pendulum-control"
+version = "1.0.0"
+description = "Learning the dynamics of a cart-pole from data, and using them to balance it and swing it up"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Benjamin Chang" }]
+dependencies = ["numpy", "scipy", "matplotlib", "jax", "joblib", "jupyter"]
+
+[tool.setuptools]
+packages = ["pendulum_control"]
