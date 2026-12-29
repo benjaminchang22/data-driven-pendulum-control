@@ -4,7 +4,9 @@ Balancing an inverted pendulum on a cart, and swinging it up from rest, using a 
 
 | Switching policy (real time) | Kernel policy (half speed) |
 |:---:|:---:|
-| ![Switching policy swinging the pole up](figures/13_switching_swingup.gif) | ![Kernel policy swinging the pole up](figures/15_kernel_swingup.gif) |
+| ![Switching policy swinging the pole up](figures/control/switching_policy_swingup.gif) | ![Kernel policy swinging the pole up](figures/control/kernel_policy_swingup.gif) |
+
+*Both policies shown here were trained on the true simulator. A kernel policy trained on the learned model also swings the pole up: see [Control](#control).*
 
 A cart moves along a track with a pole hinged to it. One horizontal force must control both the cart and the pole, and the motion is strongly nonlinear. This project has two stages:
 
@@ -44,7 +46,7 @@ These are the results saved in the notebooks. The two longest full-rotation time
 
 The tuning also found a symmetry of the system: it made the length scale for cart position very large, so the model almost ignores $x$, which has no effect on the dynamics.
 
-![Predicted against true one-step velocity changes for the linear and kernel models](figures/05_linear_vs_kernel.png)
+![Predicted against true one-step velocity changes for the linear and kernel models](figures/modelling/linear_vs_kernel_model.png)
 
 *Predicted against true one-step changes in velocity. The kernel model here uses the scanned hyperparameters.*
 
@@ -62,7 +64,9 @@ The tuning also found a symmetry of the system: it made the length scale for car
 
 The kernel policies may use up to 40 N. The switching policy uses at most 5 N, and the two balancing policies at the top of the table 20 N.
 
-![Kernel policies trained on the true dynamics and on the learned model](figures/15_truth_vs_model_trained.png)
+The learned-model linear policy also has its output limited smoothly to ±40 N before the 20 N limit, which keeps it within the model's training range. Without that extra step it also balances from 0.7 rad. The policy trained on the true dynamics recovers from larger angles either way.
+
+![Kernel policies trained on the true dynamics and on the learned model](figures/control/kernel_policy_truth_vs_model_trained.png)
 
 *Swing-up from hanging on the true dynamics, for kernel policies trained on the true dynamics (blue) and on the learned model (red).*
 
@@ -84,7 +88,7 @@ cd data-driven-pendulum-control
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-jupyter lab notebooks
+jupyter lab notebooks             # then open modelling/ or control/
 ```
 
 The notebooks are saved with their outputs, so they can be read without being run. Each one runs on its own, from top to bottom. If the tuning in notebooks 6 to 8 is very slow, set the environment variable `OPENBLAS_NUM_THREADS=1` before starting Jupyter. The policy searches in notebooks 9 to 12 and 14 are slow. Except in notebook 12, the main plots use saved parameters and can be run without the search.
@@ -102,22 +106,40 @@ for _ in range(100):
 
 ## Contents
 
+```
+notebooks/modelling/   01-08: learning the dynamics from data
+notebooks/control/     09-15: optimising policies
+figures/modelling/     plots saved by notebooks 01-08
+figures/control/       plots and animations saved by notebooks 09-15
+pendulum_control/      simulator (NumPy and JAX versions), data generation and animation
+```
+
+[figures/README.md](figures/README.md) lists every figure and the notebook that makes it.
+
+**Modelling**
+
 | Notebook | Topic |
 |---|---|
-| [01](notebooks/01_free_dynamics.ipynb) | Free motion of the cart and pole |
-| [02](notebooks/02_one_step_dynamics.ipynb) | How the state changes over one step |
-| [03](notebooks/03_linear_model.ipynb), [04](notebooks/04_linear_model_rollouts.ipynb) | Linear model: fit and predicted trajectories |
-| [05](notebooks/05_kernel_model.ipynb) | Gaussian-kernel model |
-| [06](notebooks/06_hyperparameter_tuning.ipynb) | Gradient-based hyperparameter tuning |
-| [07](notebooks/07_sin_cos_features.ipynb) | Sine and cosine angle inputs |
-| [08](notebooks/08_modelling_applied_force.ipynb) | Adding the applied force to the model |
-| [09](notebooks/09_linear_policy.ipynb), [10](notebooks/10_robust_linear_policy.ipynb) | Linear policy: loss, optimisation and range of starting angles |
-| [11](notebooks/11_linear_policy_learned_model.ipynb) | Linear policy trained on the learned model |
-| [12](notebooks/12_nonlinear_feature_policy.ipynb) | Linear policy with nonlinear features |
-| [13](notebooks/13_switching_policy.ipynb) | Switching policy |
-| [14](notebooks/14_kernel_policy.ipynb), [15](notebooks/15_kernel_policy_learned_model.ipynb) | Kernel policy, trained on the true dynamics and on the learned model |
+| [01](notebooks/modelling/01_free_dynamics.ipynb) | Free motion of the cart and pole |
+| [02](notebooks/modelling/02_one_step_dynamics.ipynb) | How the state changes over one step |
+| [03](notebooks/modelling/03_linear_model.ipynb) | Linear model: fit |
+| [04](notebooks/modelling/04_linear_model_rollouts.ipynb) | Linear model: predicted trajectories |
+| [05](notebooks/modelling/05_kernel_model.ipynb) | Gaussian-kernel model |
+| [06](notebooks/modelling/06_hyperparameter_tuning.ipynb) | Gradient-based hyperparameter tuning |
+| [07](notebooks/modelling/07_sin_cos_features.ipynb) | Sine and cosine angle inputs |
+| [08](notebooks/modelling/08_modelling_applied_force.ipynb) | Adding the applied force to the model |
 
-`pendulum_control/` holds the simulator (NumPy and JAX versions), data generation and animation. `figures/` holds the plots saved by the notebooks.
+**Control**
+
+| Notebook | Topic |
+|---|---|
+| [09](notebooks/control/09_linear_policy.ipynb) | Linear policy: loss and optimisation |
+| [10](notebooks/control/10_robust_linear_policy.ipynb) | Linear policy: range of starting angles |
+| [11](notebooks/control/11_linear_policy_learned_model.ipynb) | Linear policy trained on the learned model |
+| [12](notebooks/control/12_nonlinear_feature_policy.ipynb) | Linear policy with nonlinear features |
+| [13](notebooks/control/13_switching_policy.ipynb) | Switching policy |
+| [14](notebooks/control/14_kernel_policy.ipynb) | Kernel policy trained on the true dynamics |
+| [15](notebooks/control/15_kernel_policy_learned_model.ipynb) | Kernel policy trained on the learned model |
 
 ## Origins and acknowledgements
 
